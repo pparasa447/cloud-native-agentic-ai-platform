@@ -1,0 +1,45 @@
+x-common: &common
+  build: .
+  read_only: true
+  restart: on-failure
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+x-env: &env
+  DATABASE_URL: postgresql+psycopg://triage:${DB_PASSWORD:?use a hex password}@db/triage
+  REDIS_URL: redis://redis:6379/0
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: triage
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?required}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U triage"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+  api:
+    <<: *common
+    environment:
+      <<: *env
+      API_KEY: ${API_KEY:?required}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  worker:
+    <<: *common
+    command: ["python","worker.py"]
+    environment: *env
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  pgdata: {}

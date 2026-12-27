@@ -1,0 +1,20 @@
+name: Backend and integration
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt pytest httpx fakeredis kubernetes-validate==1.37.0
+      - run: python -m pytest -q && bash -n deploy/eks.sh
+      - name: PostgreSQL and Redis integration
+        run: |
+          export API_KEY=$(openssl rand -hex 32) DB_PASSWORD=$(openssl rand -hex 24)
+          trap 'docker compose down -v' EXIT
+          docker compose up --build --wait --wait-timeout 180
+          python smoke.py
