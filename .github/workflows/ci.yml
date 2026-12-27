@@ -16,5 +16,6 @@ jobs:
         run: |
           export API_KEY=$(openssl rand -hex 32) DB_PASSWORD=$(openssl rand -hex 24)
           trap 'docker compose down -v' EXIT
-          docker compose up --build --wait --wait-timeout 180
+          docker compose up --scale worker=2 --build --wait --wait-timeout 180
           python smoke.py
+          python concurrency.py

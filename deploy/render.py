@@ -17,7 +17,7 @@ def render(image):
                                     capabilities={"drop":["ALL"]}),
                resources=dict(requests={"cpu":"100m","memory":"128Mi"},limits={"cpu":"1","memory":"512Mi"}))
         if role=="api":
-            c.update(ports=[{"containerPort":8000}],readinessProbe={"httpGet":{"path":"/health","port":8000}})
+            c.update(ports=[{"containerPort":8000}],readinessProbe={"httpGet":{"path":"/ready","port":8000}})
         else:
             c["command"]=["python","worker.py"]
         pod=dict(automountServiceAccountToken=False,containers=[c],nodeSelector={"kubernetes.io/arch":"amd64"},
