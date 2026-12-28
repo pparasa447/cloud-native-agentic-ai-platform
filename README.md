@@ -86,3 +86,7 @@ A local integration run against PostgreSQL 16, Redis and two independent worker 
 | Lost worker | Lease expiry permits a new token. Late writes fail |
 | Repeated exceptions | Failed job becomes visible in the dead-letter view |
 | Duplicate client request | Return the existing ID or reject a conflicting payload |
+
+## Machine learning extension
+
+Learn advisory incident routing with TF-IDF and logistic regression, scenario-disjoint evaluation and explicit abstention. The optional worker integration preserves rule-based findings. See [ML guide](ML_GUIDE.md) for reproduction, data contracts and limitations.
