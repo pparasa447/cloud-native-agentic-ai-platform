@@ -54,6 +54,12 @@ def triage(body, model=None):
         if refs:
             findings.append(dict(topic=topic, rows=refs[:20], next_check=note))
     result = {"findings": findings, "model": "skipped"}
+    if os.getenv("ML_ROUTER_ARTIFACT"):
+        try:
+            from ml_route import optional_routes
+            result["ml_routing"] = optional_routes(body)
+        except ImportError:
+            result["ml_routing"] = {"status": "unavailable", "rows": []}
     if not findings:
         return result
     if model is None and os.getenv("OLLAMA_MODEL"):
