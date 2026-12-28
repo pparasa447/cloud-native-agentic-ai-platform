@@ -1,6 +1,10 @@
 import os
 import tempfile
 import unittest
+import importlib.util
+
+if any(importlib.util.find_spec(pkg) is None for pkg in ('numpy', 'pandas', 'sklearn', 'joblib')):
+    raise unittest.SkipTest('Install requirements-ml.txt for optional ML tests')
 from pathlib import Path
 from unittest.mock import patch
 from ml_route import train, suggest
